@@ -1,7 +1,7 @@
 {
   "name": "@viogus/dsh-rtk",
   "description": "DeepSeek Harness bash executor plugin that routes eligible commands through rtk (Rust Token Killer) to compress tool output and save tokens. Optional overlay: install, then enable via --patch.",
-  "version": "0.2.5",
+  "version": "0.4.0",
   "type": "module",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
@@ -41,10 +41,10 @@
     }
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.0.4",
-    "@deepseek-ai/dsh-bash-local": ">=0.0.1-rc.1 <0.3.0-0",
-    "@deepseek-ai/dsh-bash-sandbox": ">=0.0.1-rc.1 <0.3.0-0",
-    "@deepseek-ai/dsh-shell": ">=0.0.1-rc.1 <0.3.0-0"
+    "@deepseek-ai/cordis": "~4.2.2-alpha.3",
+    "@deepseek-ai/dsh-bash-local": ">=0.4.0-alpha.1 <0.5.0-0",
+    "@deepseek-ai/dsh-bash-sandbox": ">=0.4.0-alpha.1 <0.5.0-0",
+    "@deepseek-ai/dsh-shell": ">=0.4.0-alpha.1 <0.5.0-0"
   },
   "peerDependenciesMeta": {
     "@deepseek-ai/cordis": {
@@ -97,6 +97,6 @@
   "license": "MIT",
   "engines": {
     "node": ">=20.0.0",
-    "dsh": ">=0.2.1-rc.1 <0.3.0-0"
+    "dsh": ">=0.4.0-alpha.1 <0.5.0-0"
   }
 }
