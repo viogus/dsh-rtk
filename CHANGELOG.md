@@ -11,6 +11,19 @@ This repository is a **fork** of
 
 ## [Unreleased]
 
+### Changed
+
+- **dsh 0.4 support.** Manifest ranges now target the 0.4 line:
+  `engines.dsh` and the dsh peer ranges are `>=0.4.0-alpha.1 <0.5.0-0`,
+  `@deepseek-ai/cordis` is `~4.2.2-alpha.3`, and `dsh.plugin.json` moves
+  `dshTarget` to `0.4.0-alpha.1`. The executor seam the plugin wraps
+  (`LocalBashExecutor`, `SandboxBashExecutor`, `ShellExecRequest`,
+  `ShellExecSpec`) is unchanged in 0.4.0-alpha.1, so no source code changed;
+  typecheck, unit tests and build pass against the 0.4.0-alpha.1 packages.
+- **Version alignment.** Package version moves to `0.4.0` to track the dsh
+  major.minor line. The `0.2.x` dsh line is no longer admitted; stay on
+  `0.2.5` for those runtimes.
+
 ## [0.2.5] — 2026-10-26
 
 ### Changed

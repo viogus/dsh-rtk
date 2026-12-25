@@ -101,15 +101,15 @@ The plugin **does not bundle or pin rtk**. At executor construction it probes `r
 
 ### Compatibility & version alignment
 
-This plugin depends on `@deepseek-ai/dsh-*` packages that DeepSeek Harness publishes to npm **independently** from the `dsh` aggregate package. Those sub-packages (and `dsh` itself) ship as **prereleases** (`x.y.z-rc.n`). Under plain node-semver a prerelease only satisfies a range when some comparator shares its exact `major.minor.patch` tuple *and* carries a prerelease tag — which is why the upper bound is written `<0.3.0-0` rather than `<0.3.0`. The runtime loader is more permissive than that: `dsh-app-boot` evaluates `engines.dsh` and the plugin's dsh peer ranges with `includePrerelease: true`, so these peer ranges match every `0.1.x`/`0.2.x` prerelease. Peer ranges are advisory, though: the `engines.dsh` gate documented below is what actually decides whether the bundle loads.
+This plugin depends on `@deepseek-ai/dsh-*` packages that DeepSeek Harness publishes to npm **independently** from the `dsh` aggregate package. Those sub-packages (and `dsh` itself) ship as **prereleases** (`x.y.z-rc.n`). Under plain node-semver a prerelease only satisfies a range when some comparator shares its exact `major.minor.patch` tuple *and* carries a prerelease tag — which is why the upper bound is written `<0.5.0-0` rather than `<0.5.0`. The runtime loader is more permissive than that: `dsh-app-boot` evaluates `engines.dsh` and the plugin's dsh peer ranges with `includePrerelease: true`, so these peer ranges match every `0.4.x` prerelease. Peer ranges are advisory, though: the `engines.dsh` gate documented below is what actually decides whether the bundle loads.
 
 The actual ranges (see `peerDependencies` in `package.json`) are:
 
 ```
-"@deepseek-ai/cordis":           "~4.0.4"
-"@deepseek-ai/dsh-bash-local":   ">=0.0.1-rc.1 <0.3.0-0"
-"@deepseek-ai/dsh-bash-sandbox": ">=0.0.1-rc.1 <0.3.0-0"
-"@deepseek-ai/dsh-shell":        ">=0.0.1-rc.1 <0.3.0-0"
+"@deepseek-ai/cordis":           "~4.2.2-alpha.3"
+"@deepseek-ai/dsh-bash-local":   ">=0.4.0-alpha.1 <0.5.0-0"
+"@deepseek-ai/dsh-bash-sandbox": ">=0.4.0-alpha.1 <0.5.0-0"
+"@deepseek-ai/dsh-shell":        ">=0.4.0-alpha.1 <0.5.0-0"
 ```
 
 All four peers are marked `optional` in `peerDependenciesMeta`, so the plugin still installs and loads where they are absent (it then behaves as a passthrough). Note the cordis entry: `dsh` injects the container at runtime, but it injects the **scoped** `@deepseek-ai/cordis`, which is the package this plugin imports for its `Context`/`Service` types. The unscoped npm name `cordis` is a *different, older* line (`4.0.0-rc.11`) and must not be used here.
@@ -117,10 +117,15 @@ All four peers are marked `optional` in `peerDependenciesMeta`, so the plugin st
 Both `package.json` and `dsh.plugin.json` declare the same target:
 
 ```json
-"engines": { "dsh": ">=0.2.1-rc.1 <0.3.0-0" }
+"engines": { "dsh": ">=0.4.0-alpha.1 <0.5.0-0" }
 ```
 
-`dsh.plugin.json` also carries `"dshTarget": "0.2.1-rc.1"` — the exact runtime this
+`0.4.0-alpha.1` keeps the same executor seam the plugin wraps
+(`LocalBashExecutor` / `SandboxBashExecutor`, `resolve()`, `ShellExecRequest` /
+`ShellExecSpec`), so no source code changed for the 0.4 line; only the declared
+ranges and the cordis peer moved with it.
+
+`dsh.plugin.json` also carries `"dshTarget": "0.4.0-alpha.1"` — the exact runtime this
 release was verified against. `package.json` carries the range as well because
 that is the manifest `dsh-app-boot` reads when it decides whether to load a bundle;
 `dsh.plugin.json` is what the plugin tooling displays.
@@ -133,12 +138,14 @@ plugin code did not change, so the pair is always obvious:
 
 | Plugin | dsh target range | Verified against |
 | --- | --- | --- |
-| `0.2.3` | `>=0.2.1-rc.1 <0.3.0-0` | `0.2.1-rc.1` |
+| `0.4.0` | `>=0.4.0-alpha.1 <0.5.0-0` | `0.4.0-alpha.1` |
+| `0.2.3` – `0.2.5` | `>=0.2.1-rc.1 <0.3.0-0` | `0.2.1-rc.1` |
 | `0.2.0` – `0.2.2` | `>=0.1.0-rc.6 <0.3.0-0` | `0.2.0-rc.2` |
 
-`0.2.3` deliberately **stops** admitting `0.1.x` and `0.2.0-rc.2`: the loader now
-refuses to mount the bundle on an older core instead of mounting something untested.
-Pin the plugin if you are still on `0.2.0-rc.2` (use `0.2.2`).
+`0.4.0` deliberately **stops** admitting the `0.2.x` line: the loader refuses to
+mount the bundle on an older core instead of mounting something untested; stay on
+`0.2.5` for dsh 0.2.x. `0.2.3` likewise **stops** admitting `0.1.x` and
+`0.2.0-rc.2`; pin the plugin if you are still on `0.2.0-rc.2` (use `0.2.2`).
 
 > **Known version skew:** `dsh` (the aggregate, what `npx @deepseek-ai/dsh` installs) and its `@deepseek-ai/dsh-*` sub-packages are on **separate semver tracks**. The ranges above pin to the *published* sub-package versions so a plain `dsh plugin add` resolves cleanly. Watch the [releases](https://github.com/viogus/dsh-rtk/releases) for a matching update.
 
